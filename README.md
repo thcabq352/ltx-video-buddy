@@ -60,6 +60,8 @@ video_buddy/           master_agent, workflows, tests
 
 Hermes: `cd video_buddy && python install_hermes_skill.py --profile ltx` (skill only, into the LTX bot's profile). The LTX bot gateway is the one entry: `python -m master_agent agent <tool>`. Buddy does not bind 8642. Details: [CLI](docs/CLI_REFERENCE.md#hermes).
 
+New Video Buddy is the six-engine studio (Story, Image, Video, Previs, Sound, Edit) on port 7870, with Slate, the QA gate, the memory guard, and the LoRA hub. Video there is LTX-2.5 Q3 only. Setup, the VRAM budget, and the experimental routes: [New Video Buddy](docs/NEW_VIDEO_BUDDY.md).
+
 ## Acknowledgments
 
 Thanks to Jason Rainey (Rainey1, @jasonr.tv). He has been a collaborator since childhood, helped shape the style of LTX Video Buddy, and has contributed a great deal to the project.

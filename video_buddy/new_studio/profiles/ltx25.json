@@ -1,0 +1,15 @@
+{
+  "video_model": "ltx-2.5",
+  "quant": "Q3_K_S",
+  "graphs": {
+    "text": "ltx25_t2v_i2v",
+    "image": "ltx25_t2v_i2v",
+    "references": "ltx25_msr",
+    "keyframes": "ltx25_flf2v",
+    "last_frame": "ltx25_flf2v",
+    "spoken": "ltx25_a2v",
+    "foley": "ltx25_t2a",
+    "control": "ltx25_v2v_ic_lora"
+  },
+  "note": "These ids are Video Buddy catalog variants. The studio does not add an LTX-2.3 or MiniMax graph."
+}

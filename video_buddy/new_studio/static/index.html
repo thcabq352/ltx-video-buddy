@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>New Video Buddy</title>
+<style>
+  :root {
+    --bg: #14120e;
+    --panel: #1e1a15;
+    --ink: #f3ead8;
+    --muted: #b3a48c;
+    --line: #3a3228;
+    --accent: #e2a15a;
+    --good: #b7c7a3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.45 "Iowan Old Style", Palatino, Georgia, serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  h1 { font-size: 22px; margin: 0; letter-spacing: 0.02em; }
+  header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .layout { display: grid; grid-template-columns: 180px 1fr 320px; min-height: calc(100vh - 74px); }
+  nav { border-right: 1px solid var(--line); padding: 12px; }
+  nav button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 0 0 6px;
+    padding: 8px 10px;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font: inherit;
+  }
+  nav button.on { border-color: var(--accent); color: var(--accent); }
+  main { padding: 18px 22px 40px; }
+  aside { border-left: 1px solid var(--line); padding: 12px; }
+  section { display: none; max-width: 720px; }
+  section.on { display: block; }
+  label { display: block; margin: 10px 0 4px; color: var(--muted); font-size: 13px; }
+  input, textarea, select {
+    width: 100%;
+    background: #100e0b;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px;
+    font: inherit;
+  }
+  textarea { min-height: 88px; }
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  button.go, button.quiet {
+    background: var(--accent);
+    color: #1a1208;
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font: inherit;
+    cursor: pointer;
+  }
+  button.quiet { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  pre {
+    white-space: pre-wrap;
+    background: #100e0b;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px;
+    font: 12px/1.4 ui-monospace, monospace;
+    max-height: 70vh;
+    overflow: auto;
+  }
+  .warn { color: var(--good); font-size: 13px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { display: flex; gap: 6px; overflow: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    aside { border-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>New Video Buddy</h1>
+    <p>LTX-2.5 Q3_K_S only. One heavy model at a time. Port 7870.</p>
+  </div>
+  <p class="warn" id="fit">Hardware fit is unverified on this machine.</p>
+</header>
+<div class="layout">
+  <nav>
+    <button class="on" data-tab="story">Story</button>
+    <button data-tab="image">Image</button>
+    <button data-tab="video">Video</button>
+    <button data-tab="previs">Previs</button>
+    <button data-tab="sound">Sound</button>
+    <button data-tab="edit">Edit</button>
+    <button data-tab="slate">Slate</button>
+    <button data-tab="lora">LoRA hub</button>
+    <button data-tab="memory">Memory</button>
+  </nav>
+  <main>
+    <section id="story" class="on">
+      <h2>Story</h2>
+      <p>First AD writes a Slate film from a logline: Bible defaults, one scene, six-section shot. A signed-in CLI is optional. This skeleton does not call a model.</p>
+      <label>Film name</label>
+      <input id="story-name" value="Untitled film" />
+      <label>Logline</label>
+      <textarea id="story-log">A night clerk locks the shop and hears the bell ring again.</textarea>
+      <div class="row"><button class="go" id="story-go">Write the film</button></div>
+    </section>
+    <section id="image">
+      <h2>Image</h2>
+      <label>Model</label>
+      <select id="image-model">
+        <option value="flux3-klein">FLUX 3 Klein GGUF Q4</option>
+        <option value="qwen-image">Qwen-Image GGUF Q4 (non-commercial)</option>
+      </select>
+      <label>Prompt</label>
+      <textarea id="image-prompt">A brass shop bell on a wooden counter, warm practical light.</textarea>
+      <div class="row"><button class="go" id="image-go">Queue still</button></div>
+    </section>
+    <section id="video">
+      <h2>Video</h2>
+      <p>Default is a joint audio-video clip. A spoken line is Chatterbox first, then the LTX-2.5 audio-to-video graph, at or under 6.5 seconds.</p>
+      <label>Preset</label>
+      <select id="video-preset">
+        <option value="sharp16">16 GB Sharp Spec variant, 1152×640</option>
+        <option value="small">Small 864×480</option>
+      </select>
+      <label>Prompt</label>
+      <textarea id="video-prompt">The clerk turns toward the door as the bell rings.</textarea>
+      <label>Spoken line (optional)</label>
+      <input id="video-line" placeholder="We're closed." />
+      <label>Seconds</label>
+      <input id="video-seconds" value="8" />
+      <div class="row"><button class="go" id="video-go">Queue clip</button></div>
+    </section>
+    <section id="previs">
+      <h2>Previs</h2>
+      <p>CPU pack for the LTX-2.5 IC-LoRA graph. Solvers that are not installed are named in the pack and not invented.</p>
+      <label>Clip path</label>
+      <input id="previs-src" placeholder="/path/to/clip.mp4" />
+      <label>Start / end seconds</label>
+      <div class="row">
+        <input id="previs-start" value="0" />
+        <input id="previs-end" value="5" />
+      </div>
+      <div class="row"><button class="go" id="previs-go">Build pack</button></div>
+    </section>
+    <section id="sound">
+      <h2>Sound</h2>
+      <label>Spoken line (Chatterbox)</label>
+      <textarea id="voice-text">We're closed.</textarea>
+      <div class="row"><button class="go" id="voice-go">Queue voice</button></div>
+      <label>Song caption (ACE-Step 1.5)</label>
+      <textarea id="song-caption">Sparse piano, late night, no drums.</textarea>
+      <label>Lyrics</label>
+      <textarea id="song-lyrics">[Verse] The bell rings twice</textarea>
+      <div class="row"><button class="go" id="song-go">Queue song</button></div>
+      <label>Sound effect (Stable Audio Open)</label>
+      <input id="sfx-prompt" value="A small brass bell, one strike, short decay" />
+      <div class="row"><button class="go" id="sfx-go">Queue effect</button></div>
+      <p class="warn" id="exp">MiniMax-Music 3 and Fish Audio Drama 3 stay off unless their environment flags are set.</p>
+    </section>
+    <section id="edit">
+      <h2>Edit</h2>
+      <p>Rough cut writes an EDL and an FCPXML. Dialogue ducking is the ffmpeg filter stored on the export.</p>
+      <label>Clips JSON</label>
+      <textarea id="edit-clips">[{"name":"shot-01.mp4","duration":8},{"name":"shot-02.mp4","duration":5}]</textarea>
+      <div class="row"><button class="go" id="edit-go">Write the cut</button></div>
+    </section>
+    <section id="slate">
+      <h2>Slate</h2>
+      <p>Films use Slate's project.json. Coverage is the twelve Wasserman plans, planning only.</p>
+      <div class="row">
+        <button class="go" id="slate-new">New film</button>
+        <button class="quiet" id="slate-list">Refresh</button>
+      </div>
+      <pre id="slate-out">No film loaded.</pre>
+    </section>
+    <section id="lora">
+      <h2>LoRA hub</h2>
+      <label>Group</label>
+      <select id="lora-group">
+        <option value="ltx-2.5">LTX-2.5</option>
+        <option value="flux-klein">FLUX Klein</option>
+        <option value="qwen-image">Qwen-Image</option>
+      </select>
+      <label>Name</label>
+      <input id="lora-name" value="night-practical" />
+      <label>Trigger</label>
+      <input id="lora-trigger" value="night practical" />
+      <div class="row"><button class="go" id="lora-go">Save LoRA</button><button class="quiet" id="lora-list">List</button></div>
+    </section>
+    <section id="memory">
+      <h2>Memory</h2>
+      <p>Idle modules unload in order: voice, music, ComfyUI, llama.cpp. A module the running job uses stays. Foreign programs are named, not stopped.</p>
+      <div class="row">
+        <button class="go" id="mem-show">Read memory</button>
+        <button class="quiet" id="mem-release">Release idle</button>
+      </div>
+    </section>
+  </main>
+  <aside>
+    <h2>Queue</h2>
+    <div class="row"><button class="quiet" id="jobs">Refresh jobs</button></div>
+    <pre id="log">Ready.</pre>
+  </aside>
+</div>
+<script>
+const log = document.getElementById("log");
+function show(data) { log.textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2); }
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const text = await res.text();
+  let body;
+  try { body = JSON.parse(text); } catch { body = text; }
+  if (!res.ok) throw new Error(typeof body === "string" ? body : JSON.stringify(body));
+  return body;
+}
+document.querySelectorAll("nav button").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll("nav button").forEach((b) => b.classList.remove("on"));
+    document.querySelectorAll("main section").forEach((s) => s.classList.remove("on"));
+    btn.classList.add("on");
+    document.getElementById(btn.dataset.tab).classList.add("on");
+  };
+});
+document.getElementById("story-go").onclick = async () => {
+  show(await api("/api/slate/direct", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({name: document.getElementById("story-name").value, logline: document.getElementById("story-log").value})}));
+};
+document.getElementById("image-go").onclick = async () => {
+  show(await api("/api/jobs", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({kind:"scout", title:"still", params:{prompt: document.getElementById("image-prompt").value, image_model: document.getElementById("image-model").value}})}));
+};
+document.getElementById("video-go").onclick = async () => {
+  const line = document.getElementById("video-line").value.trim();
+  const params = {prompt: document.getElementById("video-prompt").value, preset: document.getElementById("video-preset").value, seconds: Number(document.getElementById("video-seconds").value), model: "ltx-2.5"};
+  if (line) params.lines = [{text: line, language: "English"}];
+  show(await api("/api/jobs", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({kind:"video", title:"clip", params})}));
+};
+document.getElementById("previs-go").onclick = async () => {
+  show(await api("/api/motion/jobs", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({source: document.getElementById("previs-src").value, start: Number(document.getElementById("previs-start").value), end: Number(document.getElementById("previs-end").value)})}));
+};
+document.getElementById("voice-go").onclick = async () => {
+  show(await api("/api/voice/takes", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({text: document.getElementById("voice-text").value, engine: "chatterbox"})}));
+};
+document.getElementById("song-go").onclick = async () => {
+  show(await api("/api/music/takes", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({caption: document.getElementById("song-caption").value, lyrics: document.getElementById("song-lyrics").value, engine: "ace-step"})}));
+};
+document.getElementById("sfx-go").onclick = async () => {
+  show(await api("/api/jobs", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({kind:"sfx", title:"sfx", params:{prompt: document.getElementById("sfx-prompt").value, seconds: 4}})}));
+};
+document.getElementById("edit-go").onclick = async () => {
+  show(await api("/api/roughcut", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({title:"rough cut", clips: JSON.parse(document.getElementById("edit-clips").value)})}));
+};
+document.getElementById("slate-new").onclick = async () => {
+  const film = await api("/api/slate/projects", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({name:"Floor film"})});
+  document.getElementById("slate-out").textContent = JSON.stringify(film, null, 2);
+};
+document.getElementById("slate-list").onclick = async () => {
+  document.getElementById("slate-out").textContent = JSON.stringify(await api("/api/slate/projects"), null, 2);
+};
+document.getElementById("lora-go").onclick = async () => {
+  show(await api("/api/lora", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({group: document.getElementById("lora-group").value, name: document.getElementById("lora-name").value, trigger: document.getElementById("lora-trigger").value})}));
+};
+document.getElementById("lora-list").onclick = async () => { show(await api("/api/lora")); };
+document.getElementById("mem-show").onclick = async () => { show(await api("/api/memory")); };
+document.getElementById("mem-release").onclick = async () => { show(await api("/api/memory/release", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"})); };
+document.getElementById("jobs").onclick = async () => { show(await api("/api/jobs")); };
+api("/api/state").then((state) => {
+  document.getElementById("fit").textContent = state.fit_note + " Video file " + state.video_model.file + " (" + state.video_model.advertised_gb + " GB advertised).";
+  const exp = state.experimental || {};
+  document.getElementById("exp").textContent = "Music 3 is " + (exp.music3 ? "on" : "off") + ". Drama 3 is " + (exp.drama3 ? "on" : "off") + ".";
+}).catch((err) => show(String(err)));
+</script>
+</body>
+</html>
