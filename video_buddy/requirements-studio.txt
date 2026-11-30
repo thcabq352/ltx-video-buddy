@@ -1,0 +1,4 @@
+# New Video Buddy studio API and UI (port 7870).
+# Not required for the existing master_agent CLI.
+fastapi>=0.115
+uvicorn>=0.32

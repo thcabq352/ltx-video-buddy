@@ -997,6 +997,20 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=cmd_fallback_mcp)
 
     p = sub.add_parser(
+        "new-studio",
+        help="New Video Buddy: Imagination Studio-compatible API and UI on port 7870 (LTX-2.5 only)",
+    )
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=7870)
+    p.set_defaults(func=cmd_new_studio)
+
+    p = sub.add_parser(
+        "new-studio-mcp",
+        help="MCP stdio server for New Video Buddy (calls the API on STUDIO_URL, default :7870)",
+    )
+    p.set_defaults(func=cmd_new_studio_mcp)
+
+    p = sub.add_parser(
         "capabilities",
         help="print Comfy capability gap matrix (object_info vs Buddy wiring)",
     )
@@ -1009,7 +1023,7 @@ def main(argv: list[str] | None = None) -> int:
         from master_agent.control.versioned_config import announce_config
 
         # `agent` reserves stdout for its JSON result; `fallback-mcp` for the protocol.
-        banner_stream = sys.stderr if args.command in ("agent", "fallback-mcp") else sys.stdout
+        banner_stream = sys.stderr if args.command in ("agent", "fallback-mcp", "new-studio-mcp") else sys.stdout
         print(announce_config(), file=banner_stream, flush=True)
     return args.func(args)
 
@@ -1024,4 +1038,21 @@ def cmd_fallback_mcp(args: argparse.Namespace) -> int:  # noqa: ARG001
     from master_agent.fallback_mcp import main as _run
 
     return _run()
+
+
+def cmd_new_studio(args: argparse.Namespace) -> int:
+    import os
+
+    os.environ["STUDIO_HOST"] = args.host
+    os.environ["STUDIO_PORT"] = str(args.port)
+    from new_studio.api import main as serve
+
+    serve()
+    return 0
+
+
+def cmd_new_studio_mcp(args: argparse.Namespace) -> int:  # noqa: ARG001
+    from new_studio.mcp_server import main as mcp_main
+
+    return mcp_main()
 
